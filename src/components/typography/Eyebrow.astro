@@ -1,0 +1,33 @@
+---
+/**
+ * Eyebrow component — Phase 16.4
+ * Upper-case category/section label text preceding main section headings.
+ */
+export interface Props {
+  /** Text color variant */
+  color?: 'muted' | 'primary' | 'accent';
+  /** Rendered HTML element */
+  as?: 'p' | 'span' | 'div';
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const { color = 'muted', as: Tag = 'p', class: className = '', ...rest } = Astro.props;
+
+const colorClasses: Record<NonNullable<Props['color']>, string> = {
+  muted: 'text-[var(--color-muted-foreground)]',
+  primary: 'text-[var(--color-primary)]',
+  accent: 'text-[var(--color-accent)]',
+};
+---
+
+<Tag
+  class:list={[
+    'text-[var(--text-eyebrow)] uppercase tracking-[var(--tracking-widest)] font-[var(--font-weight-semibold)] mb-[var(--space-2)]',
+    colorClasses[color],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

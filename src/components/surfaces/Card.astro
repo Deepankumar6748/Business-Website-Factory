@@ -1,0 +1,72 @@
+---
+/**
+ * Card component — Phase 16.4
+ * Reusable surface container supporting token variants (default, elevated, outlined, interactive).
+ */
+export interface Props {
+  /** Surface style variant */
+  variant?: 'default' | 'elevated' | 'outlined' | 'muted' | 'interactive';
+  /** Padding size variant */
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  /** Border radius token variant */
+  radius?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  /** Rendered HTML element */
+  as?: 'div' | 'article' | 'section' | 'li' | 'aside';
+  /** Additional CSS class names */
+  class?: string;
+  /** HTML id */
+  id?: string;
+}
+
+const {
+  variant = 'default',
+  padding = 'md',
+  radius = 'lg',
+  as: Tag = 'div',
+  class: className = '',
+  id,
+  ...rest
+} = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  default:
+    'bg-[var(--color-surface)] text-[var(--color-foreground)] border border-[var(--color-border)] shadow-[var(--shadow-subtle)]',
+  elevated:
+    'bg-[var(--color-surface)] text-[var(--color-foreground)] border border-[var(--color-border)] shadow-[var(--shadow-card)]',
+  outlined:
+    'bg-[var(--color-surface)] text-[var(--color-foreground)] border border-[var(--color-border-strong)] shadow-none',
+  muted:
+    'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-transparent shadow-none',
+  interactive:
+    'bg-[var(--color-surface)] text-[var(--color-foreground)] border border-[var(--color-border)] shadow-[var(--shadow-subtle)] hover:shadow-[var(--shadow-card)] hover:border-[var(--color-border-strong)] transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] cursor-pointer',
+};
+
+const paddingClasses: Record<NonNullable<Props['padding']>, string> = {
+  none: 'p-0',
+  sm: 'p-[var(--space-component-sm)]',
+  md: 'p-[var(--space-component-md)]',
+  lg: 'p-[var(--space-component-lg)]',
+};
+
+const radiusClasses: Record<NonNullable<Props['radius']>, string> = {
+  sm: 'rounded-[var(--radius-sm)]',
+  md: 'rounded-[var(--radius-md)]',
+  lg: 'rounded-[var(--radius-card)]',
+  xl: 'rounded-[var(--radius-xl)]',
+  '2xl': 'rounded-[var(--radius-2xl)]',
+};
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'relative overflow-hidden',
+    variantClasses[variant],
+    paddingClasses[padding],
+    radiusClasses[radius],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

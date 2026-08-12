@@ -1,0 +1,62 @@
+---
+/**
+ * Section component — Phase 16.4
+ * Semantic <section> layout wrapper with section padding and background token variants.
+ */
+export interface Props {
+  /** Vertical padding scale variant */
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  /** Background surface variant */
+  bg?: 'transparent' | 'background' | 'surface' | 'muted';
+  /** Semantic HTML tag */
+  as?: 'section' | 'article' | 'aside' | 'div' | 'footer' | 'header';
+  /** Additional CSS classes */
+  class?: string;
+  /** Anchor ID for navigation */
+  id?: string;
+  /** Accessible label if section does not have an internal heading ID */
+  'aria-label'?: string;
+  /** Heading element ID that labels this section */
+  'aria-labelledby'?: string;
+}
+
+const {
+  padding = 'md',
+  bg = 'transparent',
+  as: Tag = 'section',
+  class: className = '',
+  id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+  ...rest
+} = Astro.props;
+
+const paddingClasses: Record<NonNullable<Props['padding']>, string> = {
+  none: 'py-0',
+  sm: 'py-[var(--space-section-sm)]',
+  md: 'py-[var(--layout-section-py)]',
+  lg: 'py-[var(--space-section-lg)]',
+};
+
+const bgClasses: Record<NonNullable<Props['bg']>, string> = {
+  transparent: 'bg-transparent',
+  background: 'bg-[var(--color-background)] color-[var(--color-foreground)]',
+  surface: 'bg-[var(--color-surface)] color-[var(--color-foreground)]',
+  muted: 'bg-[var(--color-muted)] color-[var(--color-foreground)]',
+};
+---
+
+<Tag
+  id={id}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledby}
+  class:list={[
+    'w-full relative',
+    paddingClasses[padding],
+    bgClasses[bg],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

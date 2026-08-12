@@ -1,0 +1,43 @@
+{
+  "legalName": "Apex Engineering Solutions Private Limited",
+  "tradingName": "Apex Engineering Solutions",
+  "displayName": "Apex Engineering",
+  "description": "Provider of commercial engineering, architectural consulting, and infrastructure management services.",
+  "tagline": "Engineering Excellence for Modern Infrastructure",
+  "businessType": "LocalBusiness",
+  "verificationStatus": "verified",
+  "contact": {
+    "phone": "+1-800-555-0199",
+    "whatsapp": "+1-800-555-0199",
+    "email": "contact@apexengineering.example",
+    "address": {
+      "street": "100 Enterprise Boulevard, Suite 400",
+      "city": "Metropolis",
+      "state": "State",
+      "postalCode": "10001",
+      "country": "United States"
+    },
+    "geo": {
+      "latitude": 40.7128,
+      "longitude": -74.006
+    },
+    "serviceArea": ["Metropolitan Region", "Tri-State District"]
+  },
+  "hours": [
+    { "dayOfWeek": "Monday", "opens": "08:30", "closes": "17:30" },
+    { "dayOfWeek": "Tuesday", "opens": "08:30", "closes": "17:30" },
+    { "dayOfWeek": "Wednesday", "opens": "08:30", "closes": "17:30" },
+    { "dayOfWeek": "Thursday", "opens": "08:30", "closes": "17:30" },
+    { "dayOfWeek": "Friday", "opens": "08:30", "closes": "17:00" }
+  ],
+  "social": {
+    "website": "https://apexengineering.example",
+    "googleBusinessProfile": "https://maps.google.com/?cid=123456789",
+    "linkedin": "https://linkedin.com/company/apex-engineering-example"
+  },
+  "trustSignals": {
+    "foundedYear": 2012,
+    "certifications": ["ISO 9001:2015 Certified", "LEED Accredited"],
+    "awards": ["Regional Engineering Excellence Award 2024"]
+  }
+}

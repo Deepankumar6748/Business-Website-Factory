@@ -1,0 +1,48 @@
+{
+  "name": "business-website-factory",
+  "type": "module",
+  "version": "0.0.1",
+  "description": "Master AI Website Factory — Astro-first, progressive enhancement, Cloudflare deployment",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "typecheck": "astro check",
+    "lint": "biome lint .",
+    "format": "biome format .",
+    "lint:fix": "biome lint --write .",
+    "format:write": "biome format --write .",
+    "validate": "biome check .",
+    "validate:fix": "biome check --write .",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:all": "playwright test",
+    "test:e2e:smoke": "playwright test tests/e2e/smoke.spec.ts --project=chromium",
+    "test:e2e:seo": "playwright test tests/e2e/seo.spec.ts --project=chromium",
+    "test:e2e:a11y": "playwright test tests/e2e/a11y.spec.ts --project=chromium",
+    "test:e2e:graphics": "playwright test tests/e2e/graphics.spec.ts --project=chromium",
+    "test:e2e:responsive": "playwright test tests/e2e/responsive.spec.ts --project=chromium",
+    "test:e2e:visual": "playwright test tests/e2e/visual.spec.ts --project=chromium",
+    "lhci": "lhci autorun",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.1",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.13.0",
+    "@biomejs/biome": "^1.9.4",
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.62.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/three": "^0.185.4",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
+  }
+}

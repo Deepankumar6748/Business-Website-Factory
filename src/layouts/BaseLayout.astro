@@ -1,0 +1,64 @@
+---
+/**
+ * BaseLayout — Phase 16.6 / 16.8
+ * Foundational HTML5 document shell integrating SEOHead, accessibility foundation,
+ * global token stylesheet, and extension slots for scripts/metadata.
+ */
+import SkipLink from '../components/navigation/SkipLink.astro';
+import SEOHead from '../components/seo/SEOHead.astro';
+import type { BusinessEntityFactModel } from '../seo/generators/organization';
+import type { PageSEOMetadata } from '../seo/types';
+import '../styles/global.css';
+
+export interface Props {
+  /** Page-specific SEO metadata overrides */
+  seo?: Partial<PageSEOMetadata>;
+  /** Typed business entity fact model */
+  business?: BusinessEntityFactModel;
+  /** Page title fallback */
+  title?: string;
+  /** Meta description fallback */
+  description?: string;
+  /** Document language code (default: 'en') */
+  lang?: string;
+  /** Prevent search indexation */
+  noindex?: boolean;
+  /** ID of main content container targeted by SkipLink */
+  mainId?: string;
+}
+
+const {
+  seo,
+  business,
+  title = 'Business Website Factory',
+  description = 'AI-native business landing page factory template.',
+  lang = 'en',
+  noindex = false,
+  mainId = 'main-content',
+} = Astro.props;
+---
+
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Phase 16.8 SEO Engine Head Component (Title, Meta, Canonical, OG, Twitter, JSON-LD) -->
+    <SEOHead seo={seo} business={business} title={title} description={description} noindex={noindex} />
+
+    <!-- Custom Slot for Additional Head Metadata Tags -->
+    <slot name="head" />
+  </head>
+  <body class="bg-[var(--color-background)] color-[var(--color-foreground)] min-h-screen flex flex-col antialiased">
+    <SkipLink targetId={mainId} />
+
+    <!-- Main document slot -->
+    <slot />
+
+    <!-- Slot for future Phase 16.9/16.13 scripts (Analytics, Cookie Consent) -->
+    <slot name="scripts" />
+  </body>
+</html>

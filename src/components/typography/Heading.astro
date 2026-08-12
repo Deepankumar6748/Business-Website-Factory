@@ -1,0 +1,71 @@
+---
+/**
+ * Heading component — Phase 16.4
+ * Accessible heading component balancing semantic HTML rank with visual typography roles.
+ */
+export interface Props {
+  /** Semantic HTML heading element rank */
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Visual typography role token variant */
+  role?: 'display' | 'h1' | 'h2' | 'h3' | 'h4';
+  /** Text color variant */
+  color?: 'default' | 'muted' | 'primary' | 'accent';
+  /** Text alignment */
+  align?: 'left' | 'center' | 'right';
+  /** Anchor ID for table of contents or linking */
+  id?: string;
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  level = 2,
+  role,
+  color = 'default',
+  align = 'left',
+  id,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+// Default visual role maps to semantic level if role is not specified
+const visualRole = role || (`h${level}` as 'h1' | 'h2' | 'h3' | 'h4');
+
+const Tag = `h${level}` as const;
+
+const roleClasses: Record<NonNullable<Props['role']>, string> = {
+  display:
+    'text-[var(--text-display)] leading-[var(--leading-tight)] font-[var(--font-weight-extrabold)] tracking-[var(--tracking-tight)]',
+  h1: 'text-[var(--text-h1)] leading-[var(--leading-tight)] font-[var(--font-weight-extrabold)] tracking-[var(--tracking-tight)]',
+  h2: 'text-[var(--text-h2)] leading-[var(--leading-tight)] font-[var(--font-weight-bold)] tracking-[var(--tracking-tight)]',
+  h3: 'text-[var(--text-h3)] leading-[var(--leading-snug)] font-[var(--font-weight-semibold)]',
+  h4: 'text-[var(--text-h4)] leading-[var(--leading-snug)] font-[var(--font-weight-semibold)]',
+};
+
+const colorClasses: Record<NonNullable<Props['color']>, string> = {
+  default: 'text-[var(--color-foreground)]',
+  muted: 'text-[var(--color-muted-foreground)]',
+  primary: 'text-[var(--color-primary)]',
+  accent: 'text-[var(--color-accent)]',
+};
+
+const alignClasses: Record<NonNullable<Props['align']>, string> = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'm-0 text-balance',
+    roleClasses[visualRole],
+    colorClasses[color],
+    alignClasses[align],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

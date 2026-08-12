@@ -1,0 +1,130 @@
+---
+/**
+ * Footer component — Phase 16.6
+ * Site shell footer consuming typed business entity content automatically.
+ */
+import Container from '../primitives/Container.astro';
+import Divider from '../primitives/Divider.astro';
+import Grid from '../primitives/Grid.astro';
+import Stack from '../primitives/Stack.astro';
+import Eyebrow from '../typography/Eyebrow.astro';
+import Heading from '../typography/Heading.astro';
+import Text from '../typography/Text.astro';
+
+export interface Props {
+  /** Business entity object (or defaults from content model) */
+  business?: {
+    legalName: string;
+    displayName: string;
+    description: string;
+    contact: {
+      phone: string;
+      email: string;
+      address: {
+        street: string;
+        city: string;
+        state: string;
+        postalCode: string;
+        country: string;
+      };
+    };
+    social?: {
+      linkedin?: string;
+      googleBusinessProfile?: string;
+    };
+    trustSignals?: {
+      certifications?: string[];
+    };
+  };
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const { business, class: className = '', ...rest } = Astro.props;
+
+const currentYear = new Date().getFullYear();
+const displayName = business?.displayName || 'Business Website Factory';
+const legalName = business?.legalName || displayName;
+const description =
+  business?.description ||
+  'AI-native business landing page factory — built for performance, accessibility, and SEO.';
+const phone = business?.contact?.phone || '+1-800-555-0199';
+const email = business?.contact?.email || 'contact@example.com';
+const addressStr = business?.contact?.address
+  ? `${business.contact.address.street}, ${business.contact.address.city}, ${business.contact.address.state} ${business.contact.address.postalCode}`
+  : '100 Enterprise Boulevard, Metropolis, State 10001';
+---
+
+<footer
+  class:list={[
+    'w-full bg-[var(--color-surface)] text-[var(--color-foreground)] border-t border-[var(--color-border)] pt-[var(--space-16)] pb-[var(--space-8)]',
+    className,
+  ]}
+  {...rest}
+>
+  <Container size="content">
+    <Grid cols="1-2-4" gap="lg">
+      <!-- Business Info -->
+      <Stack gap="sm">
+        <Heading level={3} role="h4">{displayName}</Heading>
+        <Text role="body-small" color="muted">{description}</Text>
+        {
+          business?.trustSignals?.certifications && business.trustSignals.certifications.length > 0 && (
+            <div class="mt-[var(--space-2)] flex flex-wrap gap-[var(--space-2)]">
+              {business.trustSignals.certifications.map((cert) => (
+                <span class="text-[var(--text-caption)] bg-[var(--color-muted)] text-[var(--color-muted-foreground)] px-[var(--space-2)] py-[var(--space-0-5)] rounded-[var(--radius-sm)]">
+                  {cert}
+                </span>
+              ))}
+            </div>
+          )
+        }
+      </Stack>
+
+      <!-- Quick Navigation -->
+      <Stack gap="sm">
+        <Eyebrow color="muted">Navigation</Eyebrow>
+        <ul class="p-0 m-0 list-none flex flex-col gap-[var(--space-2)] text-[var(--text-body-small)]">
+          <li><a href="#about" class="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] no-underline">About</a></li>
+          <li><a href="#services" class="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] no-underline">Services</a></li>
+          <li><a href="#contact" class="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] no-underline">Contact</a></li>
+        </ul>
+      </Stack>
+
+      <!-- Contact Information -->
+      <Stack gap="sm">
+        <Eyebrow color="muted">Contact</Eyebrow>
+        <Stack gap="xs">
+          <Text role="body-small">
+            <strong class="font-[var(--font-weight-semibold)]">Phone:</strong> {phone}
+          </Text>
+          <Text role="body-small">
+            <strong class="font-[var(--font-weight-semibold)]">Email:</strong> {email}
+          </Text>
+          <Text role="body-small" color="muted">{addressStr}</Text>
+        </Stack>
+      </Stack>
+
+      <!-- Legal / Back to top -->
+      <Stack gap="sm">
+        <Eyebrow color="muted">Information</Eyebrow>
+        <Text role="body-small" color="muted">
+          WCAG 2.2 AA Accessible & Static-First AI Website Architecture.
+        </Text>
+        <a
+          href="#main-content"
+          class="inline-block mt-[var(--space-2)] text-[var(--text-body-small)] text-[var(--color-primary)] hover:underline no-underline"
+        >
+          Back to Top ↑
+        </a>
+      </Stack>
+    </Grid>
+
+    <Divider variant="subtle" />
+
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-[var(--space-4)] text-[var(--text-caption)] text-[var(--color-muted-foreground)]">
+      <p>© {currentYear} {legalName}. All rights reserved.</p>
+      <p>Business Website Factory — Phase 16.6 Architecture</p>
+    </div>
+  </Container>
+</footer>

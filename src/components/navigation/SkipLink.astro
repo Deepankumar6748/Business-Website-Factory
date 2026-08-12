@@ -1,0 +1,36 @@
+---
+/**
+ * SkipLink component — Phase 16.4
+ * Crucial accessibility landmark link allowing keyboard users to skip directly to main content.
+ * Off-screen by default; slides into view on focus.
+ */
+export interface Props {
+  /** Target main content container ID (default: 'main-content') */
+  targetId?: string;
+  /** Link text label (default: 'Skip to main content') */
+  label?: string;
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  targetId = 'main-content',
+  label = 'Skip to main content',
+  class: className = '',
+  ...rest
+} = Astro.props;
+---
+
+<a
+  href={`#${targetId}`}
+  class:list={[
+    'sr-only focus:not-sr-only focus:fixed focus:top-[var(--space-4)] focus:left-[var(--space-4)] focus:z-[var(--z-toast)]',
+    'bg-[var(--color-primary)] text-[var(--color-primary-foreground)] px-[var(--space-4)] py-[var(--space-3)] rounded-[var(--radius-md)]',
+    'font-[var(--font-weight-bold)] text-[var(--text-body)] shadow-[var(--shadow-overlay)]',
+    'focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] focus-visible:outline-offset-2',
+    className,
+  ]}
+  {...rest}
+>
+  {label}
+</a>

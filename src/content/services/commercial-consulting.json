@@ -1,0 +1,20 @@
+{
+  "title": "Commercial Engineering Consulting",
+  "tagline": "End-to-end structural and mechanical consulting for commercial developments",
+  "description": "Comprehensive engineering analysis, structural design review, and compliance auditing for enterprise commercial facilities.",
+  "category": "Engineering Services",
+  "iconName": "building-office",
+  "featured": true,
+  "features": [
+    "Structural integrity assessments & feasibility studies",
+    "HVAC and mechanical systems optimization",
+    "Regulatory compliance & building code auditing",
+    "Sustainability & energy performance evaluation"
+  ],
+  "targetAudience": [
+    "Commercial Developers",
+    "Facility Operations Managers",
+    "Architectural Firms"
+  ],
+  "verificationStatus": "verified"
+}

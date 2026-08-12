@@ -1,0 +1,67 @@
+---
+/**
+ * Grid component — Phase 16.4
+ * Responsive CSS Grid layout primitive consuming layout gap tokens.
+ */
+export interface Props {
+  /** Column preset configuration */
+  cols?: 1 | 2 | 3 | 4 | '1-2-3' | '1-2-4' | 'auto-fill';
+  /** Gap size token variant */
+  gap?: 'sm' | 'md' | 'lg';
+  /** Vertical alignment */
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  /** Rendered HTML element */
+  as?: 'div' | 'ul' | 'ol' | 'section';
+  /** Additional CSS class names */
+  class?: string;
+  /** Anchor ID */
+  id?: string;
+}
+
+const {
+  cols = '1-2-3',
+  gap = 'md',
+  align = 'stretch',
+  as: Tag = 'div',
+  class: className = '',
+  id,
+  ...rest
+} = Astro.props;
+
+const colClasses: Record<NonNullable<Props['cols']>, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 md:grid-cols-2',
+  3: 'grid-cols-1 md:grid-cols-3',
+  4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+  '1-2-3': 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  '1-2-4': 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+  'auto-fill': 'grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]',
+};
+
+const gapClasses: Record<NonNullable<Props['gap']>, string> = {
+  sm: 'gap-[var(--space-4)]',
+  md: 'gap-[var(--space-grid-gap)]',
+  lg: 'gap-[var(--space-8)]',
+};
+
+const alignClasses: Record<NonNullable<Props['align']>, string> = {
+  start: 'items-start',
+  center: 'items-center',
+  end: 'items-end',
+  stretch: 'items-stretch',
+};
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'grid w-full',
+    colClasses[cols],
+    gapClasses[gap],
+    alignClasses[align],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

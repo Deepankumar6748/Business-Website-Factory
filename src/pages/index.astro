@@ -1,0 +1,61 @@
+---
+/**
+ * Factory Reference Landing Page — Phase 16.6
+ *
+ * Demonstrates the Astro Page Shell & Layout System architecture:
+ *   PageLayout
+ *     ↓
+ *   Site Shell (Header & Footer consuming typed Content Model)
+ *     ↓
+ *   Sections (HeroSection, AboutSection, ServicesSection, CTASection)
+ *     ↓
+ *   GraphicBoundary (Extension contract for Phase 16.7 Graphics Engine)
+ *
+ * Brand-neutral, zero-runtime JS default, static HTML, accessible, token-driven.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import AboutSection from '../components/sections/AboutSection.astro';
+import CTASection from '../components/sections/CTASection.astro';
+import HeroSection from '../components/sections/HeroSection.astro';
+import ServicesSection from '../components/sections/ServicesSection.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+
+// Fetch typed business entity content from Astro Content Layer
+const businessEntry = await getEntry('business', 'entity');
+const business = businessEntry?.data;
+
+// Fetch typed services content collection entries
+const servicesEntries = await getCollection('services');
+---
+
+<PageLayout
+  title={`${business?.displayName || 'Business Website Factory'} — Master Blueprint`}
+  description={business?.description}
+  business={business}
+>
+  <!-- Hero Section with GraphicBoundary fallback -->
+  <HeroSection
+    eyebrow="AI-Native Business Landing Page Factory"
+    title={business?.tagline || 'Engineering Excellence for Modern Business Growth'}
+    description={business?.description}
+    primaryCta={{ label: 'Explore Services', href: '#services' }}
+    secondaryCta={{ label: 'Contact Us', href: '#contact' }}
+  />
+
+  <!-- About Section consuming typed business entity trust signals -->
+  <AboutSection business={business} />
+
+  <!-- Services Section consuming typed services collection -->
+  <ServicesSection services={servicesEntries} />
+
+  <!-- Conversion CTA Section -->
+  <CTASection
+    title="Ready to Elevate Your Business Infrastructure?"
+    description="Connect with our specialists to discuss your upcoming project requirements."
+    primaryCta={{ label: 'Schedule Consultation', href: '#contact' }}
+    contactDirect={{
+      phone: business?.contact?.phone,
+      email: business?.contact?.email,
+    }}
+  />
+</PageLayout>

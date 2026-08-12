@@ -1,0 +1,81 @@
+---
+/**
+ * GraphicBoundary component — Phase 16.7
+ * Progressive enhancement wrapper connecting static fallback media to dynamic 3D graphics.
+ *
+ * Architecture & Fallback Rules:
+ *   1. Mandatory static Media fallback rendered in static HTML (0 KB initial JS).
+ *   2. Native Astro client script evaluates WebGL2 & reduced motion.
+ *   3. If valid & in viewport, dynamic import('three') mounts WebGL canvas over static fallback.
+ *   4. If invalid or offscreen, static fallback remains intact and render loop pauses.
+ */
+import Media from '../media/Media.astro';
+import { getGraphicMetadata } from '../../graphics/registry';
+
+export interface Props {
+  /** Graphic ID from Graphics Registry */
+  graphicId?: string;
+  /** Custom fallback image source URL (overrides registry default) */
+  fallbackSrc?: string;
+  /** Accessible fallback alt text */
+  alt?: string;
+  /** Aspect ratio token variant */
+  aspectRatio?: '16/9' | '4/3' | '1/1' | 'auto';
+  /** Optional caption */
+  caption?: string;
+  /** Border radius variant */
+  radius?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  graphicId = 'hero-abstract-mesh',
+  fallbackSrc: customFallbackSrc,
+  alt: customAlt,
+  aspectRatio: customAspectRatio,
+  caption,
+  radius = 'lg',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const metadata = graphicId ? getGraphicMetadata(graphicId) : undefined;
+const fallbackSrc =
+  customFallbackSrc ||
+  metadata?.fallbackSrc ||
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='337' viewBox='0 0 600 337'%3E%3Crect width='600' height='337' fill='%231e293b'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='18'%3EGraphics Engine Boundary — Static Fallback%3C/text%3E%3C/svg%3E";
+const alt = customAlt || metadata?.fallbackAlt || 'Graphics visual representation';
+const aspectRatio = customAspectRatio || metadata?.aspectRatio || '16/9';
+---
+
+<div
+  class:list={[
+    'graphic-boundary relative w-full overflow-hidden group',
+    className,
+  ]}
+  data-graphic-id={graphicId}
+  {...rest}
+>
+  <!-- Dynamic 3D WebGL Canvas Mount Container (Hidden until WebGL2 initializes) -->
+  <div
+    class="graphic-canvas-container absolute inset-0 hidden z-10 transition-opacity duration-500 opacity-100"
+    data-graphic-canvas
+  ></div>
+
+  <!-- Mandatory Static Fallback (Always present in static HTML) -->
+  <Media
+    src={fallbackSrc}
+    alt={alt}
+    aspectRatio={aspectRatio}
+    radius={radius}
+    caption={caption}
+    fit="cover"
+  />
+</div>
+
+<script>
+  import { initGraphicOnViewport } from '../../graphics/client/mountGraphic';
+  // Execute client viewport graphics listener
+  initGraphicOnViewport();
+</script>

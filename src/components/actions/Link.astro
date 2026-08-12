@@ -1,0 +1,99 @@
+---
+/**
+ * Link component — Phase 16.4 / 16.11
+ * Accessible <a> link component supporting internal/external links and button-like variants.
+ */
+export interface Props {
+  /** Target URL */
+  href: string;
+  /** Visual variant mapping to semantic action or link tokens */
+  variant?:
+    | 'primary'
+    | 'secondary'
+    | 'inline'
+    | 'muted'
+    | 'button-primary'
+    | 'button-secondary'
+    | 'button-outline';
+  /** Size variant */
+  size?: 'sm' | 'md' | 'lg';
+  /** External link flag (adds target="_blank" rel="noopener noreferrer") */
+  isExternal?: boolean;
+  /** Accessible label */
+  'aria-label'?: string;
+  /** Additional CSS class names */
+  class?: string;
+  /** HTML id */
+  id?: string;
+}
+
+const {
+  href,
+  variant = 'inline',
+  size = 'md',
+  isExternal,
+  'aria-label': ariaLabel,
+  class: className = '',
+  id,
+  ...rest
+} = Astro.props;
+
+// Auto-detect external URLs if isExternal is not explicitly provided
+const autoExternal =
+  isExternal ??
+  (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//'));
+
+const relAttr = autoExternal ? 'noopener noreferrer' : undefined;
+const targetAttr = autoExternal ? '_blank' : undefined;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  inline:
+    'text-[var(--color-primary)] hover:underline underline-offset-4 transition-colors duration-[var(--duration-fast)]',
+  muted:
+    'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors duration-[var(--duration-fast)]',
+  primary:
+    'text-[var(--color-primary)] font-[var(--font-weight-medium)] hover:text-[var(--color-primary-hover)] transition-colors duration-[var(--duration-fast)]',
+  secondary:
+    'text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors duration-[var(--duration-fast)]',
+  'button-primary':
+    'inline-flex items-center justify-center bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-button)] font-[var(--font-weight-medium)] no-underline shadow-[var(--shadow-button)] transition-colors duration-[var(--duration-fast)]',
+  'button-secondary':
+    'inline-flex items-center justify-center bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)] hover:bg-[var(--color-secondary-hover)] border border-[var(--color-border)] rounded-[var(--radius-button)] font-[var(--font-weight-medium)] no-underline shadow-[var(--shadow-button)] transition-colors duration-[var(--duration-fast)]',
+  'button-outline':
+    'inline-flex items-center justify-center bg-transparent text-[var(--color-foreground)] border border-[var(--color-border-strong)] hover:bg-[var(--color-muted)] rounded-[var(--radius-button)] font-[var(--font-weight-medium)] no-underline transition-colors duration-[var(--duration-fast)]',
+};
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: variant.startsWith('button-')
+    ? 'px-[var(--space-3)] py-[var(--space-1-5)] text-sm'
+    : 'text-sm',
+  md: variant.startsWith('button-')
+    ? 'px-[var(--space-5)] py-[var(--space-2-5)] text-base'
+    : 'text-base',
+  lg: variant.startsWith('button-')
+    ? 'px-[var(--space-7)] py-[var(--space-3-5)] text-lg'
+    : 'text-lg',
+};
+---
+
+<a
+  id={id}
+  href={href}
+  target={targetAttr}
+  rel={relAttr}
+  aria-label={ariaLabel || (autoExternal ? `${href} (opens in new tab)` : undefined)}
+  class:list={[
+    'focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] focus-visible:outline-offset-2',
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+  {
+    autoExternal && (
+      <span class="sr-only"> (opens in new tab)</span>
+    )
+  }
+</a>

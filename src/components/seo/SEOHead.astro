@@ -1,0 +1,134 @@
+---
+/**
+ * SEOHead component — Phase 16.8
+ * Comprehensive SEO head metadata component rendering:
+ *   - Title & Meta Description
+ *   - Canonical URL tag
+ *   - Robots directives
+ *   - Open Graph tags
+ *   - Twitter/X Card tags
+ *   - Structured Data JSON-LD graph script
+ */
+import { resolveAssetUrl, resolveCanonicalUrl } from '../../seo/config';
+import {
+  generateOrganizationSchema,
+  type BusinessEntityFactModel,
+} from '../../seo/generators/organization';
+import type { JSONLDGraph, PageSEOMetadata } from '../../seo/types';
+
+export interface Props {
+  /** Page-specific SEO metadata overrides */
+  seo?: Partial<PageSEOMetadata>;
+  /** Typed business entity model for automatic defaults */
+  business?: BusinessEntityFactModel;
+  /** Page title fallback */
+  title?: string;
+  /** Meta description fallback */
+  description?: string;
+  /** Prevent search engine indexing */
+  noindex?: boolean;
+}
+
+const {
+  seo,
+  business,
+  title: customTitle,
+  description: customDescription,
+  noindex = false,
+} = Astro.props;
+
+const siteUrl = Astro.site ? Astro.site.href.replace(/\/$/, '') : 'http://localhost:4321';
+const currentPath = Astro.url.pathname;
+const canonicalUrl = seo?.canonicalUrl || resolveCanonicalUrl(currentPath, Astro.site);
+
+// Metadata resolution: Page override -> Prop fallback -> Business tagline -> Default factory
+const displayName = business?.displayName || 'Business Website Factory';
+const title = seo?.title || customTitle || `${displayName} — Engineering Excellence`;
+const description =
+  seo?.description ||
+  customDescription ||
+  business?.description ||
+  'AI-native business landing page factory — built for performance, accessibility, and SEO.';
+
+const isNoIndex = seo?.noindex ?? noindex;
+
+// Open Graph Resolution
+const ogTitle = seo?.openGraph?.title || title;
+const ogDescription = seo?.openGraph?.description || description;
+const ogUrl = seo?.openGraph?.url || canonicalUrl;
+const ogSiteName = seo?.openGraph?.siteName || displayName;
+const ogType = seo?.openGraph?.type || 'website';
+
+const defaultOgImage = resolveAssetUrl('/favicon.svg', Astro.site);
+const ogImage = seo?.openGraph?.image || defaultOgImage;
+const ogImageAlt = seo?.openGraph?.imageAlt || `${displayName} visual representation`;
+
+// Twitter Card Resolution
+const twitterCard = seo?.twitter?.card || 'summary_large_image';
+const twitterTitle = seo?.twitter?.title || ogTitle;
+const twitterDescription = seo?.twitter?.description || ogDescription;
+const twitterImage = seo?.twitter?.image || ogImage;
+const twitterImageAlt = seo?.twitter?.imageAlt || ogImageAlt;
+
+// JSON-LD Graph Assembly
+const structuredDataGraph: JSONLDGraph = [];
+
+// 1. Organization / LocalBusiness Schema
+if (business) {
+  const orgSchema = generateOrganizationSchema(business, siteUrl);
+  structuredDataGraph.push(orgSchema);
+}
+
+// 2. Additional page-specific schemas passed via props
+if (seo?.structuredData && seo.structuredData.length > 0) {
+  for (const item of seo.structuredData) {
+    if (item) {
+      structuredDataGraph.push(item);
+    }
+  }
+}
+---
+
+<!-- Page Title & Meta Description -->
+<title>{title}</title>
+<meta name="description" content={description} />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Robots Directives -->
+{isNoIndex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+)}
+
+<!-- Open Graph Tags -->
+<meta property="og:title" content={ogTitle} />
+<meta property="og:description" content={ogDescription} />
+<meta property="og:url" content={ogUrl} />
+<meta property="og:site_name" content={ogSiteName} />
+<meta property="og:type" content={ogType} />
+{ogImage && <meta property="og:image" content={ogImage} />}
+{ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+
+<!-- Twitter/X Card Tags -->
+<meta name="twitter:card" content={twitterCard} />
+<meta name="twitter:title" content={twitterTitle} />
+<meta name="twitter:description" content={twitterDescription} />
+{twitterImage && <meta name="twitter:image" content={twitterImage} />}
+{twitterImageAlt && <meta name="twitter:image:alt" content={twitterImageAlt} />}
+
+<!-- JSON-LD Structured Data Graph -->
+{structuredDataGraph.length > 0 && (
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(
+      structuredDataGraph.length === 1
+        ? structuredDataGraph[0]
+        : { '@context': 'https://schema.org', '@graph': structuredDataGraph },
+      null,
+      2
+    )}
+  />
+)}

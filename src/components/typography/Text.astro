@@ -1,0 +1,59 @@
+---
+/**
+ * Text component — Phase 16.4
+ * Paragraph/span text element mapping to semantic text role tokens.
+ */
+export interface Props {
+  /** Visual typography role token variant */
+  role?: 'body-large' | 'body' | 'body-small' | 'caption' | 'label';
+  /** Text color variant */
+  color?: 'default' | 'muted' | 'primary' | 'secondary';
+  /** HTML element */
+  as?: 'p' | 'span' | 'div' | 'label' | 'figcaption';
+  /** Restrict to prose measure (max 65ch) */
+  prose?: boolean;
+  /** Additional CSS class names */
+  class?: string;
+  /** HTML id */
+  id?: string;
+}
+
+const {
+  role = 'body',
+  color = 'default',
+  as: Tag = 'p',
+  prose = true,
+  class: className = '',
+  id,
+  ...rest
+} = Astro.props;
+
+const roleClasses: Record<NonNullable<Props['role']>, string> = {
+  'body-large': 'text-[var(--text-body-large)] leading-[var(--leading-relaxed)]',
+  body: 'text-[var(--text-body)] leading-[var(--leading-normal)]',
+  'body-small': 'text-[var(--text-body-small)] leading-[var(--leading-normal)]',
+  caption: 'text-[var(--text-caption)] leading-[var(--leading-snug)]',
+  label: 'text-[var(--text-label)] font-[var(--font-weight-medium)] leading-[var(--leading-none)]',
+};
+
+const colorClasses: Record<NonNullable<Props['color']>, string> = {
+  default: 'text-[var(--color-foreground)]',
+  muted: 'text-[var(--color-muted-foreground)]',
+  primary: 'text-[var(--color-primary)]',
+  secondary: 'text-[var(--color-secondary-foreground)]',
+};
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'm-0 text-pretty',
+    roleClasses[role],
+    colorClasses[color],
+    prose && Tag === 'p' ? 'max-w-[var(--prose-width)]' : '',
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

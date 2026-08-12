@@ -1,0 +1,60 @@
+---
+/**
+ * Breadcrumb component — Phase 16.4
+ * Accessible nav component for page path hierarchy using aria-label="Breadcrumb" and aria-current="page".
+ */
+export interface BreadcrumbItem {
+  /** Display label */
+  label: string;
+  /** Target link URL (omit for current page item) */
+  href?: string;
+}
+
+export interface Props {
+  /** List of breadcrumb items in hierarchy order */
+  items: BreadcrumbItem[];
+  /** Custom separator symbol/text */
+  separator?: string;
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const { items, separator = '/', class: className = '', ...rest } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['w-full', className]} {...rest}>
+  <ol class="flex flex-wrap items-center gap-[var(--space-2)] p-0 m-0 list-none text-[var(--text-body-small)]">
+    {
+      items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <li class="inline-flex items-center gap-[var(--space-2)]">
+            {index > 0 && (
+              <span
+                class="text-[var(--color-muted-foreground)] select-none aria-hidden:true"
+                aria-hidden="true"
+              >
+                {separator}
+              </span>
+            )}
+            {isLast || !item.href ? (
+              <span
+                class="text-[var(--color-foreground)] font-[var(--font-weight-medium)]"
+                aria-current="page"
+              >
+                {item.label}
+              </span>
+            ) : (
+              <a
+                href={item.href}
+                class="text-[var(--color-muted-foreground)] hover:text-[var(--color-primary)] hover:underline transition-colors duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] focus-visible:outline-offset-2 rounded-[var(--radius-sm)]"
+              >
+                {item.label}
+              </a>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

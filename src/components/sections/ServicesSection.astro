@@ -1,0 +1,87 @@
+---
+/**
+ * ServicesSection component — Phase 16.6
+ * Reusable services showcase section rendering typed services content collection entries.
+ */
+import Container from '../primitives/Container.astro';
+import Grid from '../primitives/Grid.astro';
+import Section from '../primitives/Section.astro';
+import Stack from '../primitives/Stack.astro';
+import Badge from '../surfaces/Badge.astro';
+import Card from '../surfaces/Card.astro';
+import Eyebrow from '../typography/Eyebrow.astro';
+import Heading from '../typography/Heading.astro';
+import Text from '../typography/Text.astro';
+
+export interface ServiceItem {
+  id: string;
+  data: {
+    title: string;
+    tagline: string;
+    description: string;
+    category: string;
+    featured?: boolean;
+    features: string[];
+    targetAudience: string[];
+  };
+}
+
+export interface Props {
+  /** Array of typed service collection entries */
+  services?: ServiceItem[];
+  /** Section HTML id */
+  id?: string;
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const { services = [], id = 'services', class: className = '', ...rest } = Astro.props;
+---
+
+<Section id={id} padding="lg" bg="background" class={className} {...rest}>
+  <Container size="content">
+    <Stack gap="lg">
+      <Stack gap="sm" class="text-center max-w-[var(--layout-content-max)] mx-auto">
+        <Eyebrow color="primary" class="text-center">Our Capabilities</Eyebrow>
+        <Heading level={2} role="h2" align="center">Professional Services & Solutions</Heading>
+        <Text role="body-large" color="muted" class="mx-auto">
+          Tailored engineering, consulting, and technical execution designed for enterprise requirements.
+        </Text>
+      </Stack>
+
+      <Grid cols="1-2-3" gap="lg">
+        {
+          services.length > 0 ? (
+            services.map((service) => (
+              <Card variant="interactive" padding="lg">
+                <Stack gap="sm">
+                  <div class="flex items-center justify-between">
+                    <Badge variant="accent">{service.data.category}</Badge>
+                    {service.data.featured && <Badge variant="primary">Featured</Badge>}
+                  </div>
+                  <Heading level={3} role="h3">{service.data.title}</Heading>
+                  <Text role="body-small" color="muted">{service.data.description}</Text>
+                  
+                  {service.data.features && service.data.features.length > 0 && (
+                    <Stack gap="xs" class="pt-[var(--space-2)]">
+                      <Text role="caption" color="muted" class="font-[var(--font-weight-semibold)]">Key Capabilities:</Text>
+                      <ul class="p-0 m-0 list-disc list-inside text-[var(--text-body-small)] text-[var(--color-foreground)] flex flex-col gap-[var(--space-1)]">
+                        {service.data.features.map((feature) => (
+                          <li>{feature}</li>
+                        ))}
+                      </ul>
+                    </Stack>
+                  )}
+                </Stack>
+              </Card>
+            ))
+          ) : (
+            <Card variant="outlined" padding="md" class="col-span-full text-center">
+              <Text role="body" color="muted">No service entries configured.</Text>
+            </Card>
+          )
+        }
+      </Grid>
+    </Stack>
+  </Container>
+</Section>

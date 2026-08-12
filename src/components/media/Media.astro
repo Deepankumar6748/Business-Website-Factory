@@ -1,0 +1,92 @@
+---
+/**
+ * Media component — Phase 16.4 / 16.11
+ * Responsive image/media wrapper enforcing accessible alt text, lazy loading, and aspect ratio tokens.
+ */
+export interface Props {
+  /** Image source URL */
+  src: string;
+  /** Accessible alt text (empty string "" for decorative images) */
+  alt: string;
+  /** Aspect ratio CSS value (e.g. '16/9', '4/3', '1/1', 'auto') */
+  aspectRatio?: '16/9' | '4/3' | '1/1' | 'auto';
+  /** Border radius token variant */
+  radius?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  /** Width in pixels (optional, for CLS prevention) */
+  width?: number;
+  /** Height in pixels (optional, for CLS prevention) */
+  height?: number;
+  /** Lazy loading directive */
+  loading?: 'lazy' | 'eager';
+  /** Caption text rendering a semantic <figcaption> */
+  caption?: string;
+  /** Object fit style */
+  fit?: 'cover' | 'contain' | 'fill' | 'none';
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  aspectRatio = 'auto',
+  radius = 'md',
+  width,
+  height,
+  loading = 'lazy',
+  caption,
+  fit = 'cover',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+// Decorative images (alt="") require aria-hidden="true"
+const isDecorative = alt === '';
+
+const radiusClasses: Record<NonNullable<Props['radius']>, string> = {
+  none: 'rounded-none',
+  sm: 'rounded-[var(--radius-sm)]',
+  md: 'rounded-[var(--radius-md)]',
+  lg: 'rounded-[var(--radius-lg)]',
+  xl: 'rounded-[var(--radius-xl)]',
+  full: 'rounded-[var(--radius-full)]',
+};
+
+const aspectClasses: Record<NonNullable<Props['aspectRatio']>, string> = {
+  '16/9': 'aspect-[16/9]',
+  '4/3': 'aspect-[4/3]',
+  '1/1': 'aspect-square',
+  auto: 'aspect-auto',
+};
+
+const fitClasses: Record<NonNullable<Props['fit']>, string> = {
+  cover: 'object-cover',
+  contain: 'object-contain',
+  fill: 'object-fill',
+  none: 'object-none',
+};
+---
+
+<figure class:list={['relative overflow-hidden m-0 w-full', radiusClasses[radius], className]} {...rest}>
+  <img
+    src={src}
+    alt={alt}
+    aria-hidden={isDecorative ? 'true' : undefined}
+    width={width}
+    height={height}
+    loading={loading}
+    decoding="async"
+    class:list={[
+      'w-full h-full block',
+      aspectClasses[aspectRatio],
+      fitClasses[fit],
+    ]}
+  />
+  {
+    caption && (
+      <figcaption class="mt-[var(--space-2)] text-[var(--text-caption)] text-[var(--color-muted-foreground)] text-center">
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

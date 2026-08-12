@@ -1,0 +1,43 @@
+---
+/**
+ * Divider component — Phase 16.4
+ * Semantic <hr> or decorative divider consuming border tokens.
+ */
+export interface Props {
+  /** Orientation */
+  orientation?: 'horizontal' | 'vertical';
+  /** Border token variant */
+  variant?: 'default' | 'strong' | 'subtle';
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  orientation = 'horizontal',
+  variant = 'default',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const borderClasses: Record<NonNullable<Props['variant']>, string> = {
+  default: 'border-[var(--color-border)]',
+  strong: 'border-[var(--color-border-strong)]',
+  subtle: 'border-[var(--color-border)] opacity-60',
+};
+
+const orientationClasses: Record<NonNullable<Props['orientation']>, string> = {
+  horizontal: 'w-full my-[var(--space-8)] border-t border-b-0 border-x-0',
+  vertical:
+    'h-full mx-[var(--space-4)] border-l border-r-0 border-y-0 inline-block align-middle min-h-[1.5em]',
+};
+---
+
+<hr
+  class:list={[
+    'border-solid',
+    borderClasses[variant],
+    orientationClasses[orientation],
+    className,
+  ]}
+  {...rest}
+/>

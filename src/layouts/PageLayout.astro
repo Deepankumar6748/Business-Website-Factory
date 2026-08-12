@@ -1,0 +1,60 @@
+---
+/**
+ * PageLayout — Phase 16.6 / 16.8
+ * Reusable page shell composing Header, Main Content landmark, and Footer while passing
+ * typed business entity data and SEO metadata down to BaseLayout & SEOHead.
+ */
+import Footer from '../components/navigation/Footer.astro';
+import Header, { type NavItem } from '../components/navigation/Header.astro';
+import type { BusinessEntityFactModel } from '../seo/generators/organization';
+import type { PageSEOMetadata } from '../seo/types';
+import BaseLayout from './BaseLayout.astro';
+
+export interface Props {
+  /** Page-specific SEO metadata overrides */
+  seo?: Partial<PageSEOMetadata>;
+  /** Page title */
+  title?: string;
+  /** Meta description */
+  description?: string;
+  /** Document language */
+  lang?: string;
+  /** Prevent search indexation */
+  noindex?: boolean;
+  /** Custom header navigation items */
+  navItems?: NavItem[];
+  /** Typed business entity data object */
+  business?: BusinessEntityFactModel;
+}
+
+const { seo, title, description, lang, noindex, navItems, business } = Astro.props;
+
+const brandName = business?.displayName || 'Business Website Factory';
+---
+
+<BaseLayout
+  seo={seo}
+  business={business}
+  title={title}
+  description={description}
+  lang={lang}
+  noindex={noindex}
+  mainId="main-content"
+>
+  <!-- Slot for Phase 16.8 SEO metadata overrides -->
+  <slot name="head" slot="head" />
+
+  <!-- Site Shell Header -->
+  <Header brandName={brandName} navItems={navItems} />
+
+  <!-- Main Content Landmark -->
+  <main id="main-content" class="flex-grow w-full">
+    <slot />
+  </main>
+
+  <!-- Site Shell Footer -->
+  <Footer business={business} />
+
+  <!-- Slot for Phase 16.9/16.13 scripts -->
+  <slot name="scripts" slot="scripts" />
+</BaseLayout>

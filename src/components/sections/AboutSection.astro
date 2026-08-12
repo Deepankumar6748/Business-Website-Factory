@@ -1,0 +1,103 @@
+---
+/**
+ * AboutSection component — Phase 16.6
+ * Reusable about & trust section consuming typed business entity facts.
+ */
+import Container from '../primitives/Container.astro';
+import Grid from '../primitives/Grid.astro';
+import Section from '../primitives/Section.astro';
+import Stack from '../primitives/Stack.astro';
+import Badge from '../surfaces/Badge.astro';
+import Card from '../surfaces/Card.astro';
+import Eyebrow from '../typography/Eyebrow.astro';
+import Heading from '../typography/Heading.astro';
+import Text from '../typography/Text.astro';
+
+export interface Props {
+  /** Business entity facts (typed content) */
+  business?: {
+    displayName: string;
+    description: string;
+    tagline?: string;
+    trustSignals?: {
+      foundedYear?: number;
+      certifications?: string[];
+      awards?: string[];
+    };
+  };
+  /** Section HTML id */
+  id?: string;
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const { business, id = 'about', class: className = '', ...rest } = Astro.props;
+
+const displayName = business?.displayName || 'Business Website Factory';
+const description =
+  business?.description ||
+  'Provider of commercial engineering, architectural consulting, and infrastructure management services.';
+const foundedYear = business?.trustSignals?.foundedYear;
+const certifications = business?.trustSignals?.certifications || [];
+const awards = business?.trustSignals?.awards || [];
+---
+
+<Section id={id} padding="md" bg="surface" class={className} {...rest}>
+  <Container size="content">
+    <Stack gap="lg">
+      <Stack gap="sm">
+        <Eyebrow color="primary">About {displayName}</Eyebrow>
+        <Heading level={2} role="h2">Building Quality Solutions Driven by Standards</Heading>
+        <Text role="body-large" color="muted">
+          {description}
+        </Text>
+      </Stack>
+
+      <Grid cols="1-2-3" gap="md">
+        {
+          foundedYear && (
+            <Card variant="elevated" padding="md">
+              <Stack gap="xs">
+                <Text role="caption" color="muted">Established</Text>
+                <Heading level={3} role="h1" color="primary">{foundedYear}</Heading>
+                <Text role="body-small">Years of continuous engineering operation</Text>
+              </Stack>
+            </Card>
+          )
+        }
+
+        {
+          certifications.length > 0 && (
+            <Card variant="elevated" padding="md">
+              <Stack gap="xs">
+                <Text role="caption" color="muted">Compliance & Accreditation</Text>
+                <Heading level={3} role="h3">Verified Standards</Heading>
+                <div class="flex flex-wrap gap-[var(--space-2)] pt-[var(--space-2)]">
+                  {certifications.map((cert) => (
+                    <Badge variant="primary">{cert}</Badge>
+                  ))}
+                </div>
+              </Stack>
+            </Card>
+          )
+        }
+
+        {
+          awards.length > 0 && (
+            <Card variant="elevated" padding="md">
+              <Stack gap="xs">
+                <Text role="caption" color="muted">Recognition</Text>
+                <Heading level={3} role="h3">Industry Honors</Heading>
+                <div class="flex flex-wrap gap-[var(--space-2)] pt-[var(--space-2)]">
+                  {awards.map((award) => (
+                    <Badge variant="accent">{award}</Badge>
+                  ))}
+                </div>
+              </Stack>
+            </Card>
+          )
+        }
+      </Grid>
+    </Stack>
+  </Container>
+</Section>

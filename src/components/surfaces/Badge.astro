@@ -1,0 +1,57 @@
+---
+/**
+ * Badge component — Phase 16.4 / 16.11
+ * Small status indicator tag component mapping to status/accent color tokens.
+ */
+export interface Props {
+  /** Status / color variant */
+  variant?: 'default' | 'primary' | 'accent' | 'success' | 'warning' | 'destructive' | 'info';
+  /** Size variant */
+  size?: 'sm' | 'md';
+  /** Rendered HTML element */
+  as?: 'span' | 'div';
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  variant = 'default',
+  size = 'md',
+  as: Tag = 'span',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  default:
+    'bg-[var(--color-muted)] text-[var(--color-muted-foreground)] border border-[var(--color-border)]',
+  primary:
+    'bg-[var(--color-primary)] text-[var(--color-primary-foreground)] border border-transparent',
+  accent:
+    'bg-[var(--color-accent)] text-[var(--color-accent-foreground)] border border-transparent',
+  success:
+    'bg-[var(--color-success-surface)] text-[var(--color-success)] border border-[var(--color-success)]/20',
+  warning:
+    'bg-[var(--color-warning-surface)] text-[var(--color-warning)] border border-[var(--color-warning)]/20',
+  destructive:
+    'bg-[var(--color-destructive-surface)] text-[var(--color-destructive)] border border-[var(--color-destructive)]/20',
+  info: 'bg-[var(--color-info-surface)] text-[var(--color-info)] border border-[var(--color-info)]/20',
+};
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'px-[var(--space-2)] py-[var(--space-0-5)] text-xs rounded-[var(--radius-badge)] font-[var(--font-weight-medium)]',
+  md: 'px-[var(--space-3)] py-[var(--space-1)] text-sm rounded-[var(--radius-badge)] font-[var(--font-weight-medium)]',
+};
+---
+
+<Tag
+  class:list={[
+    'inline-flex items-center gap-[var(--space-1)] whitespace-nowrap leading-[var(--leading-none)]',
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

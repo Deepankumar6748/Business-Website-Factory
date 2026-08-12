@@ -1,0 +1,67 @@
+---
+/**
+ * CTASection component — Phase 16.6
+ * Reusable call-to-action conversion section.
+ */
+import Link from '../actions/Link.astro';
+import Container from '../primitives/Container.astro';
+import Section from '../primitives/Section.astro';
+import Stack from '../primitives/Stack.astro';
+import Heading from '../typography/Heading.astro';
+import Text from '../typography/Text.astro';
+
+export interface Props {
+  /** Main headline */
+  title?: string;
+  /** Supporting text */
+  description?: string;
+  /** Primary button label & URL */
+  primaryCta?: { label: string; href: string };
+  /** Secondary contact info (e.g. phone or email) */
+  contactDirect?: { phone?: string; email?: string };
+  /** Section HTML id */
+  id?: string;
+  /** Additional CSS class names */
+  class?: string;
+}
+
+const {
+  title = 'Ready to Elevate Your Business Infrastructure?',
+  description = 'Connect with our engineering specialists to discuss your upcoming project requirements and receive a comprehensive assessment.',
+  primaryCta = { label: 'Schedule Consultation', href: '#contact' },
+  contactDirect = { phone: '+1-800-555-0199', email: 'contact@example.com' },
+  id = 'contact',
+  class: className = '',
+  ...rest
+} = Astro.props;
+---
+
+<Section id={id} padding="lg" bg="surface" class={className} {...rest}>
+  <Container size="narrow">
+    <Stack gap="md" align="center" class="text-center">
+      <Heading level={2} role="h2" align="center">{title}</Heading>
+      <Text role="body-large" color="muted" class="text-center mx-auto">
+        {description}
+      </Text>
+
+      <div class="flex flex-wrap items-center justify-center gap-[var(--space-4)] pt-[var(--space-4)]">
+        {primaryCta && (
+          <Link href={primaryCta.href} variant="button-primary" size="lg">
+            {primaryCta.label}
+          </Link>
+        )}
+        {contactDirect.phone && (
+          <Link href={`tel:${contactDirect.phone}`} variant="button-secondary" size="lg">
+            Call {contactDirect.phone}
+          </Link>
+        )}
+      </div>
+
+      {contactDirect.email && (
+        <Text role="caption" color="muted" class="pt-[var(--space-2)]">
+          Or email us directly at <a href={`mailto:${contactDirect.email}`} class="text-[var(--color-primary)] underline">{contactDirect.email}</a>
+        </Text>
+      )}
+    </Stack>
+  </Container>
+</Section>

@@ -1,0 +1,39 @@
+---
+/**
+ * Container component — Phase 16.4
+ * Responsive layout container constraining max width and applying page gutters.
+ * Uses Phase 16.3 layout tokens.
+ */
+export interface Props {
+  /** Width variant mapping to layout tokens */
+  size?: 'content' | 'wide' | 'narrow' | 'prose' | 'full';
+  /** HTML element to render */
+  as?: 'div' | 'section' | 'article' | 'header' | 'footer' | 'main';
+  /** Additional CSS class names */
+  class?: string;
+  /** HTML id */
+  id?: string;
+}
+
+const { size = 'content', as: Tag = 'div', class: className = '', id, ...rest } = Astro.props;
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  content: 'max-w-[var(--layout-content-max)]',
+  wide: 'max-w-[var(--layout-wide-max)]',
+  narrow: 'max-w-[var(--layout-narrow-max)]',
+  prose: 'max-w-[var(--layout-prose-max)]',
+  full: 'max-w-full',
+};
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'w-full mx-auto px-[var(--layout-page-gutter)]',
+    sizeClasses[size],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>
