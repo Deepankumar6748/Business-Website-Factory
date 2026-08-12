@@ -21,9 +21,24 @@ test.describe('P1 Graphics Engine & GraphicBoundary Contract', () => {
     const boundary = page.locator('[data-graphic-id]').first();
     await boundary.scrollIntoViewIfNeeded();
 
-    // Give dynamic import('three') and IntersectionObserver up to 5s to mount canvas
-    const canvas = boundary.locator('canvas');
-    await expect(canvas).toBeVisible({ timeout: 5000 });
+    // Check if current browser environment supports WebGL2 context
+    const isWebGLSupported = await page.evaluate(() => {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+      } catch {
+        return false;
+      }
+    });
+
+    if (isWebGLSupported) {
+      const canvas = boundary.locator('canvas');
+      await expect(canvas).toBeVisible({ timeout: 5000 });
+    } else {
+      // In headless environments without WebGL2 hardware/software context, static fallback must be preserved
+      const fallback = boundary.locator('figure, img').first();
+      await expect(fallback).toBeVisible();
+    }
   });
 
   test('prefers-reduced-motion preserves static fallback and prevents animated scene launch', async ({
